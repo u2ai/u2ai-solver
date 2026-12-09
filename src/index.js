@@ -45,8 +45,10 @@ export { createSessionStore, sessionFile, listSessions } from './agent/session.j
 
 export {
     FORMATS,
+    FORMAT_ALIASES,
     detectFormat,
     convert,
+    normalizeFormat,
     toMarkdown,
     toHtml,
     toLatex,
@@ -56,6 +58,7 @@ export {
     restoreMath,
     katexMarkup,
     latexOfKatex,
+    latexToText,
     stripMarkdown,
 } from './formats/index.js';
 
