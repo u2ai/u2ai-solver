@@ -98,6 +98,21 @@ turndown.addRule('katex', {
 });
 
 /**
+ * The placeholders of the mathematics, in the words of the markdown.
+ *
+ * The parser of markdown does not know LaTeX and would eat the dollars of a formula,
+ * so the formulas are cut out before the document is parsed and put back after it.
+ * The placeholder is a word of the markdown — not a mark of the control characters —
+ * so the parser of markdown keeps it as it is.
+ */
+const MATH_PLACEHOLDER = 'u2aimathplaceholder';
+
+turndown.addRule('math-placeholder', {
+    filter: (node) => node.nodeType === 3 && /u2aimathplaceholder\d+/u.test(node.nodeValue ?? ''),
+    replacement: (content) => content,
+});
+
+/**
  * The mathematics of a markdown document: the pieces that are formulas.
  *
  * The formulas are cut out before the document is parsed, because a parser of markdown
@@ -122,7 +137,7 @@ export function extractMath(text) {
         // `$$` and `\[` are the display forms, `$` and `\(` are the inline ones.
         const isDisplay = Boolean(display ?? displayAlt);
         formulas.push({ source: source.trim(), display: isDisplay });
-        return `\u0000MATH${formulas.length - 1}\u0000`;
+        return `${MATH_PLACEHOLDER}${formulas.length - 1}END`;
     });
     return { text: masked, formulas };
 }
@@ -137,10 +152,13 @@ export function extractMath(text) {
  * @ai.hint pure
  */
 export function restoreMath(text, formulas, render) {
-    return String(text ?? '').replace(/\u0000MATH(\d+)\u0000/g, (match, index) => {
-        const formula = formulas[Number(index)];
-        return formula === undefined ? match : render(formula);
-    });
+    return String(text ?? '').replace(
+        new RegExp(`${MATH_PLACEHOLDER}(\\d+)END`, 'g'),
+        (match, index) => {
+            const formula = formulas[Number(index)];
+            return formula === undefined ? match : render(formula);
+        },
+    );
 }
 
 /**
@@ -247,7 +265,13 @@ function convertNamed(text, from, to, { keepMath }) {
 
     if (from === 'md') {
         if (to === 'html') return { text: markdownToHtml(text, { keepMath }) };
-        if (to === 'text') return { text: stripMarkdown(text) };
+        if (to === 'text') {
+            // The plain text of a document is the text of it without the markup, and
+            // the mathematics of it becomes the marks of the Unicode.
+            const { text: masked, formulas } = extractMath(text);
+            const plain = stripMarkdown(masked);
+            return { text: restoreMath(plain, formulas, (formula) => latexToText(formula.source)) };
+        }
         if (isMath(to)) {
             // A markdown document holds its mathematics in `$…` and `$$…$$`: the
             // formulas are cut out and converted one by one.
@@ -259,7 +283,11 @@ function convertNamed(text, from, to, { keepMath }) {
 
     if (from === 'html') {
         if (to === 'md') return { text: turndown.turndown(text) };
-        if (to === 'text') return { text: turndown.turndown(text) };
+        if (to === 'text') {
+            const { text: masked, formulas } = extractMath(text);
+            const plain = turndown.turndown(masked);
+            return { text: restoreMath(plain, formulas, (formula) => latexToText(formula.source)) };
+        }
         if (isMath(to)) {
             const { formulas } = extractMath(text);
             if (!formulas.length) throw new Error('The document has no mathematics to convert.');
@@ -545,7 +573,7 @@ export function latexOfKatex(text) {
  * @ai.hint pure
  */
 export function stripMarkdown(text) {
-    return turndown.turndown(String(text ?? ''));
+    return turndown.turndown(String(text ?? '')).replace(/\\([#*_`~[\]<>|\\-])/g, '');
 }
 
 /**
