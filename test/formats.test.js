@@ -17,10 +17,12 @@ import {
     extractMath,
     katexMarkup,
     latexOfKatex,
+    normalizeFormat,
     toHtml,
     toMarkdown,
     toMathMl,
 } from '../src/formats/convert.js';
+import { formatOfTask } from '../src/cli/once.js';
 
 test('the house reads the format of a document', () => {
     assert.equal(detectFormat('# Title'), 'md');
@@ -34,6 +36,22 @@ test('markdown becomes html and the words survive', () => {
     const html = toHtml('# Title\n\nSome **bold** text.\n');
     assert.match(html, /<h1>Title<\/h1>/);
     assert.match(html, /<strong>bold<\/strong>/);
+});
+
+test('the plain text of a document is the text of it', () => {
+    // The document is parsed and then the markup is taken off, so the heading keeps its
+    // name and the marks of the text are not escaped.
+    const text = convert('# Title\n\nValue $x^2$ here.\n', 'md', 'text').text;
+    assert.match(text, /Title/);
+    assert.doesNotMatch(text, /\\#/);
+    assert.match(text, /x²/, 'the mathematics of the document keeps its marks');
+});
+
+test('the plain text of an html document is the text of it', () => {
+    const text = convert('<h1>Title</h1><p>Value $x^2$ here.</p>', 'html', 'text').text;
+    assert.match(text, /Title/);
+    assert.doesNotMatch(text, /\\#/);
+    assert.match(text, /x²/);
 });
 
 test('html becomes markdown and the words survive', () => {
@@ -115,4 +133,21 @@ test('the formulas of a document are found where they are', () => {
     const { formulas } = extractMath('a $x$ b $$y$$ c \\(z\\)');
     assert.deepEqual(formulas.map((formula) => formula.source), ['x', 'y', 'z']);
     assert.deepEqual(formulas.map((formula) => formula.display), [false, true, false]);
+});
+
+test('the house reads the name of a format as a person writes it', () => {
+    assert.equal(normalizeFormat('ascii'), 'text');
+    assert.equal(normalizeFormat('tex'), 'latex');
+    assert.equal(normalizeFormat('markdown'), 'md');
+    assert.equal(normalizeFormat('katex'), 'katex');
+    assert.equal(normalizeFormat('katex-html'), 'katex-html');
+});
+
+test('the format of a task is read from the words of the task', () => {
+    assert.equal(formatOfTask('преобразовать в ASCII'), 'text');
+    assert.equal(formatOfTask('преобразовать в KaTeX'), 'katex');
+    assert.equal(formatOfTask('преобразовать в MathML'), 'mathml');
+    assert.equal(formatOfTask('вывести в LaTeX'), 'latex');
+    assert.equal(formatOfTask('перевести в html'), 'html');
+    assert.equal(formatOfTask('реши задачу'), null);
 });

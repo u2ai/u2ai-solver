@@ -104,9 +104,11 @@ function printAnswer(answer, opts) {
     // may have flattened a mark that the source kept.
     if (body && wanted) {
         const formatted = applyMathFormat({ answer: body.answer, formula: body.formula }, wanted);
-        if (formatted.converted && formatted.text) {
-            if (typeof body.formula === 'string' && body.formula.trim()) body.formula = formatted.text;
-            if (typeof body.answer === 'string' && body.answer.trim()) body.answer = formatted.text;
+        if (formatted.text) {
+            // The source of the formula is the one that is printed, and the house puts
+            // it in the field `formula`: the field of the source of the formula. The
+            // prose of the answer is left as the model wrote it.
+            body.formula = formatted.text;
         }
     }
 
@@ -175,7 +177,11 @@ async function commandOnce(opts) {
     }
 
     const input = await readInput({ file: opts.file, text: opts.task, cwd });
-    const task = input.text.trim() || opts.task?.trim() || '';
+
+    // The task of the run is the words of the user, and the input of the run is the
+    // file they named. The two are apart: a file that holds a picture has no words in
+    // it, and the words that ask for the format of the answer are in the task.
+    const task = String(opts.task ?? '').trim();
 
     // The picture of the input travels as a picture: the bytes of a picture are not
     // text, and a model that receives them as letters sees a broken file.
@@ -209,13 +215,17 @@ async function commandOnce(opts) {
     const context = createContext();
     if (input.from) context.fact('the format of the input', input.from);
 
+    // The document of the input is the task when the task named no file: the words of
+    // the user and the text of the document are one thing then.
+    const subject = task || input.text.trim();
+
     try {
         const answer = await runOnce({
             role,
-            task,
+            task: subject,
             parts,
             from: opts.from ?? input.from,
-            to: opts.to ?? opts.format ?? null,
+            to: wanted,
             language: opts.language ?? config.language ?? null,
             config,
             root: cwd,

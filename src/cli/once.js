@@ -253,25 +253,38 @@ export function applyMathFormat(answer, to = null) {
     // them: the answer may be the plain text of the formula, or the formula may hold only
     // the result of the task.
     //
-    // So the house takes the one that carries more of the mathematics. The richness is
-    // the number of the marks of the formula — the letters, the digits and the signs —
-    // and the plain text of a formula is the last resort: it is the one that has already
-    // lost its marks.
+    // So the house takes the one that carries more of the mathematics: the one that is
+    // written in a spelling of the house (LaTeX, MathML, the markup of KaTeX) and not
+    // in the flat plain text. The plain text of a formula is the last resort — it is the
+    // one that has already lost its marks.
+    //
+    // The answer wins when both are written in a spelling of the house: it is the whole
+    // formula, and the field `formula` may hold only the result of the task. The field
+    // `formula` wins when the answer is flat text: it is the source of the formula that
+    // the prose has flattened.
     const formula = unfence(answer?.formula ?? '');
-    const richness = (value) => {
+    const spelled = (value) => {
         const body = String(value ?? '');
-        if (!body) return 0;
-        // The plain text of a formula has no command of LaTeX and no mark of the
-        // mathematics: it is the flattest spelling of all.
-        const plain = !/[\\∫∑∏√∂∇∞≤≥≠≈∈∪∩]/.test(body);
-        return (plain ? 1 : 40) + body.length;
+        if (!body) return null;
+        if (/<math[\s>]/i.test(body)) return 'mathml';
+        if (/class="katex/.test(body)) return 'katex-html';
+        if (/\\[a-zA-Z]+|\\frac|\\sum|\\int/.test(body)) return 'latex';
+        return null;
     };
-    const candidates = [
-        { text, richness: richness(text) },
-        { text: formula, richness: richness(formula) },
-    ].filter((item) => item.text);
-    const best = candidates.sort((a, b) => b.richness - a.richness)[0];
-    const source = best?.text ?? text;
+    const spelling = spelled(text);
+    const formulaSpelling = spelled(formula);
+    let source = text;
+    if (!spelling && formulaSpelling) {
+        source = formula;
+    } else if (spelling && formulaSpelling) {
+        // Both are written in a spelling of the house: the answer is the whole formula
+        // and the field `formula` may be only the result of the task. So the answer
+        // wins — and the house reads the answer of the model as it is, because it is
+        // already in a spelling it knows.
+        source = text;
+    } else if (!spelling && !formulaSpelling) {
+        source = formula || text;
+    }
 
     // The spelling the formula came in. The mathematics of the house is LaTeX, so
     // every other spelling goes through it and comes back exact.

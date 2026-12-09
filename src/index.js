@@ -59,6 +59,7 @@ export {
     katexMarkup,
     latexOfKatex,
     latexToText,
+    htmlToText,
     stripMarkdown,
 } from './formats/index.js';
 

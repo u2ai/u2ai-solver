@@ -284,8 +284,10 @@ function convertNamed(text, from, to, { keepMath }) {
     if (from === 'html') {
         if (to === 'md') return { text: turndown.turndown(text) };
         if (to === 'text') {
+            // The plain text of an HTML document is the text of it without the markup,
+            // and the mathematics of it becomes the marks of the Unicode.
             const { text: masked, formulas } = extractMath(text);
-            const plain = turndown.turndown(masked);
+            const plain = htmlToText(masked);
             return { text: restoreMath(plain, formulas, (formula) => latexToText(formula.source)) };
         }
         if (isMath(to)) {

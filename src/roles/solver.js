@@ -39,10 +39,10 @@ export const SOLVER_SCHEMA = Object.freeze({
         },
         formula: {
             type: 'string',
-            description: 'The formula of the answer in LaTeX, exactly as it is written in the picture, '
-                + 'with every sign of it. When the answer is a formula, this field holds the formula and '
-                + 'the `answer` field holds it too — but the house converts this field, so it must be the '
-                + 'exact source of the formula. Empty when the answer is not a formula.',
+            description: 'The whole formula of the task in LaTeX, exactly as it is written in the picture, '
+                + 'with every sign of it and with its limits: the integral with its integrand, not only the '
+                + 'value it comes to. The house converts this field into the spelling the user asked for, so it '
+                + 'must be the exact source of the formula. Empty when the answer is not a formula.',
         },
         check: {
             type: 'string',
@@ -81,6 +81,9 @@ export function solverPrompt({ task = '', contextText = '', language = null } = 
         + 'sign of it — the integral sign stays an integral sign, and the fraction stays a fraction. The house '
         + 'converts that field into the spelling the user asked for, so a formula written in words there is '
         + 'a formula that lost its marks.',
+        'The field `formula` always holds the **whole** formula of the task, in LaTeX — the integral with '
+        + 'its limits and its integrand, not only the value it comes to. The house reads that field and '
+        + 'converts it, so a formula that is only the result leaves the reader without the question.',
     ];
     if (language && language !== 'auto') lines.push(`Answer in ${language}.`);
     if (String(task ?? '').trim()) lines.push('', `Task: ${String(task).trim()}`);

@@ -24,5 +24,6 @@ export {
     katexMarkup,
     latexOfKatex,
     latexToText,
+    htmlToText,
     stripMarkdown,
 } from './convert.js';
