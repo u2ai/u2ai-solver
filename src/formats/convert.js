@@ -567,13 +567,45 @@ export function latexOfKatex(text) {
 }
 
 /**
+ * The plain text of an HTML document.
+ *
+ * The house has no DOM here — the CLI runs in Node.js — so the text is read out of
+ * the markup by the rules of the markup itself: the blocks become lines, the inline
+ * marks go, and the entities are decoded.
+ *
+ * @param {string} text the HTML of the document
+ * @returns {string}
+ * @exports
+ * @ai.hint pure
+ */
+export function htmlToText(text) {
+    let body = String(text ?? '');
+    body = body.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+    body = body.replace(/<\s*br\s*\/?\s*>/gi, '\n');
+    body = body.replace(/<\s*\/?\s*(p|div|section|article|header|footer|main|aside|nav|ul|ol|table|tr|blockquote|pre|figure|figcaption|dl|dt|dd|form|fieldset|h[1-6])\b[^>]*>/gi, '\n');
+    body = body.replace(/<[^>]+>/g, '');
+    body = decodeEntities(body);
+    body = body.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n');
+    return body.trim();
+}
+
+/**
  * The text of a markdown document without its markup.
+ *
+ * The document is parsed first — the parser is the one that knows what a heading is
+ * — and the markup of the result is taken off after that. So the text of a document
+ * is the text of it, and not the escape of its marks.
+ *
  * @param {string} text
  * @returns {string}
+ * @exports
  * @ai.hint pure
  */
 export function stripMarkdown(text) {
-    return turndown.turndown(String(text ?? '')).replace(/\\([#*_`~[\]<>|\\-])/g, '');
+    const { text: masked, formulas } = extractMath(text);
+    const html = String(marked.parse(masked) ?? '');
+    const plain = htmlToText(html);
+    return restoreMath(plain, formulas, (formula) => latexToText(formula.source));
 }
 
 /**
