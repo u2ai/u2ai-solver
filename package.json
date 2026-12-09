@@ -1,0 +1,82 @@
+{
+  "name": "@u2ai/solve",
+  "version": "0.3.0-alpha",
+  "description": "Recognizer and solver: reads a picture, solves a task and converts formats (md, html, latex, mathml, katex).",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./config": "./src/config.js",
+    "./roles": "./src/roles/index.js",
+    "./tools": "./src/agent/tool-specs.js",
+    "./formats": "./src/formats/index.js",
+    "./code-mode": "./src/agent/code-mode.js"
+  },
+  "bin": {
+    "ai-solve": "./bin/ai-solve.js",
+    "ai-solve-worker": "./bin/ai-solve-worker.js",
+    "ai-solve-code-mode-worker": "./bin/ai-solve-code-mode-worker.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/u2re-space/u2ai-solver.git"
+  },
+  "homepage": "https://github.com/u2re-space/u2ai-solver#readme",
+  "bugs": {
+    "url": "https://github.com/u2re-space/u2ai-solver/issues"
+  },
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "start": "node bin/ai-solve.js",
+    "test": "node --test --test-timeout=60000 --import ./test/offline-guard.js \"test/*.test.js\"",
+    "check": "node scripts/check-syntax.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "index.js",
+    "README.md"
+  ],
+  "keywords": [
+    "openai",
+    "responses-api",
+    "cli",
+    "vision",
+    "ocr",
+    "markdown",
+    "html",
+    "mathml",
+    "katex",
+    "latex",
+    "translation",
+    "code-mode"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@toon-format/toon": "^4.4.0",
+    "json-6": "^1.1.7",
+    "json5": "^2.2.3",
+    "jsox": "^1.2.128",
+    "katex": "^0.19.1",
+    "marked": "^15.0.12",
+    "mathml-to-latex": "^1.8.0",
+    "temml": "^0.11.11",
+    "turndown": "^7.2.5",
+    "yaml": "^2.9.1",
+    "@u2ai/shared": "file:../u2ai-shared",
+    "@u2ai/serve": "file:../u2ai-server",
+    "@u2ai/subagent": "file:../u2ai-subagent"
+  },
+  "optionalDependencies": {
+    "@imagemagick/magick-wasm": "^0.0.46",
+    "@stdlib/math-base-special-erf": "^0.2.6",
+    "@stdlib/math-base-special-erfc": "^0.2.5",
+    "@stdlib/math-base-special-gamma": "^0.3.1",
+    "@stdlib/math-base-special-gammaln": "^0.3.1"
+  }
+}
