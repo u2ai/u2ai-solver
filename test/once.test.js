@@ -65,13 +65,18 @@ test('a picture travels as a picture, and not as text', async () => {
 
 test('the mathematics of the answer is put into the spelling that was asked for', () => {
     const latex = '```latex\n\\int f(x)\\,dx = F(x) + C\n```';
+    // The katex of a formula is its source: the renderer is what turns it into the
+    // markup, and the caller that wants the markup asks for katex-html.
     const katex = applyMathFormat(latex, 'katex');
     assert.equal(katex.converted, true);
-    assert.match(katex.text, /class="katex"/);
+    assert.equal(katex.text, '\\int f(x)\\,dx = F(x) + C');
+
+    const markup = applyMathFormat(latex, 'katex-html');
+    assert.equal(markup.converted, true);
+    assert.match(markup.text, /class="katex"/);
     // The source of the formula survives the way back: the house reads it out of the
     // annotation of the MathML and never rebuilds it from the tree.
-    assert.match(katex.text, /<annotation encoding="application\/x-tex">/);
-    assert.match(katex.text, /\\int f\(x\)/);
+    assert.match(markup.text, /<annotation encoding="application\/x-tex">/);
 
     const mathml = applyMathFormat(latex, 'mathml');
     assert.equal(mathml.converted, true);
@@ -83,8 +88,7 @@ test('an answer that came in mathml is put into the spelling that was asked for'
     const mathml = '```xml\n<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi></mrow></math>\n```';
     const katex = applyMathFormat(mathml, 'katex');
     assert.equal(katex.converted, true);
-    assert.match(katex.text, /class="katex"/);
-    assert.match(katex.text, /application\/x-tex">E<\/annotation>/);
+    assert.equal(katex.text, 'E');
 });
 
 test('the fence of the answer is taken off', () => {
@@ -101,7 +105,7 @@ test('a formula in latex is left alone when latex is what was asked for', () => 
 
 test('a formula that is already in the spelling is left alone', () => {
     const katex = '<span class="katex">...</span>';
-    const answer = applyMathFormat(katex, 'katex');
+    const answer = applyMathFormat(katex, 'katex-html');
     assert.equal(answer.converted, false);
     assert.equal(answer.text, katex);
 });

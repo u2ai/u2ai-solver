@@ -26,7 +26,7 @@ test('the house reads the format of a document', () => {
     assert.equal(detectFormat('# Title'), 'md');
     assert.equal(detectFormat('<p>text</p>'), 'html');
     assert.equal(detectFormat('<math><mi>x</mi></math>'), 'mathml');
-    assert.equal(detectFormat('<span class="katex"><span></span></span>'), 'katex');
+    assert.equal(detectFormat('<span class="katex"><span></span></span>'), 'katex-html');
     assert.equal(detectFormat('just a sentence'), null);
 });
 
@@ -64,14 +64,28 @@ test('mathml becomes latex', () => {
     assert.match(latex, /E\s*=\s*m/);
 });
 
-test('the way back from katex is exact', () => {
+test('the way back from the markup of katex is exact', () => {
     const markup = katexMarkup('E=mc^2', false);
     assert.equal(latexOfKatex(markup), 'E=mc^2');
 });
 
+test('the katex of a formula is its source, and the markup is asked for by name', () => {
+    // KaTeX is the renderer of the mathematics: the source is the concise spelling of
+    // the formula, and the markup is the HTML of the renderer.
+    assert.equal(convert('E=mc^2', 'latex', 'katex').text, 'E=mc^2');
+    assert.match(convert('E=mc^2', 'latex', 'katex-html').text, /class="katex"/);
+});
+
+test('the plain text of a formula keeps the marks of the mathematics', () => {
+    // The plain text is not the letters of the commands of LaTeX: it is the marks.
+    assert.equal(convert('\\int f(x)\\,dx = F(x) + C', 'latex', 'text').text, '∫ f(x) dx = F(x) + C');
+    assert.equal(convert('\\alpha + \\beta', 'latex', 'text').text, 'α + β');
+    assert.equal(convert('x^2 + y^2 = z^2', 'latex', 'text').text, 'x² + y² = z²');
+});
+
 test('the round trip through mathml keeps the formula', () => {
     const markup = katexMarkup('E=mc^2', false);
-    const mathml = convert(markup, 'katex', 'mathml').text;
+    const mathml = convert(markup, 'katex-html', 'mathml').text;
     const back = convert(mathml, 'mathml', 'katex').text;
     assert.equal(latexOfKatex(back), 'E = m c^{2}');
 });

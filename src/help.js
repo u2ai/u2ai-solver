@@ -39,8 +39,10 @@ Commands:
   solve <task>        Solve a task and show the work: the steps, the formula, the check.
   recognize <file>    Read a picture and say what it shows: the words, the objects, the formulas.
   convert <file>      Convert a document between the formats of the house.
-                      Use --from and --to: md, html, latex, mathml, katex, ascii, text.
+                      Use --from and --to: md, html, latex, mathml, katex, text.
                       The conversion is exact and needs no key.
+                      The katex of a formula is its concise source; the katex-html of
+                      it is the markup of the renderer.
   translate <file>    Translate a text into another language. Use --language <code>.
   analyze <file>      Read a document and name what it is and what it says.
   encode <file>       Write the data of a file in the format that is named.
