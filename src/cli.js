@@ -11,7 +11,7 @@
  *   - **serve** — the service: the MCP server and the HTTP part of it, for the
  *     editors and the tools that talk to it.
  *
- * @depends node:util, node:path, node:fs/promises, config, openai/client, roles/index,
+ * @depends node:util, node:path, node:fs/promises, config, @u2ai/shared/openai-client, roles/index,
  *          agent/tools, agent/context, agent/session, cli/parser, cli/renderer,
  *          cli/compatibility, cli/once, help
  * @exports HELP, parseArgv, main, EXIT
@@ -23,8 +23,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import { loadConfig, redactConfig } from './config.js';
-import { createClient } from './openai/client.js';
-import { imagePart } from './openai/responses.js';
+import { createClient } from '@u2ai/shared/openai-client';
+import { imagePart } from '@u2ai/shared/openai-responses';
 import { createToolset } from './agent/tools.js';
 import { createContext } from './agent/context.js';
 import { createSessionStore } from './agent/session.js';

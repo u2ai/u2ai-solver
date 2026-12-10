@@ -11,7 +11,7 @@
  *   The session is the memory of the conversation, and the context of the run is its
  *   brief: the facts the roles have found, and the answers they have got.
  *
- * @depends node:readline, config, openai/client, roles/index, agent/tools,
+ * @depends node:readline, config, @u2ai/shared/openai-client, roles/index, agent/tools,
  *          agent/context, agent/session, cli/renderer, cli/once
  * @usedBy cli
  * @exports startChat, readPipedInput
@@ -21,7 +21,7 @@
 
 import { createInterface } from 'node:readline';
 import { loadConfig } from '../config.js';
-import { createClient } from '../openai/client.js';
+import { createClient } from '@u2ai/shared/openai-client';
 import { createToolset } from '../agent/tools.js';
 import { createContext } from '../agent/context.js';
 import { createSessionStore } from '../agent/session.js';

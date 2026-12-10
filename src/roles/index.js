@@ -32,8 +32,8 @@
 
 import { assetPart, scrubDataUrls } from '@u2ai/shared/data-urls';
 import { resolveModelRef, rankPath } from '@u2ai/shared/model-refs';
-import { parseResponse, textPart } from '../openai/responses.js';
-import { withModelFallback } from '../openai/fallback.js';
+import { parseResponse, textPart } from '@u2ai/shared/openai-responses';
+import { withModelFallback } from '@u2ai/shared/openai-fallback';
 import { RECOGNIZER_SCHEMA, recognizerPrompt, shapeRecognition, recognizePicture } from './recognizer.js';
 import { SOLVER_SCHEMA, solverPrompt, shapeSolution, solveTask } from './solver.js';
 import { CONVERTER_SCHEMA, converterPrompt, shapeConversion, convertDocument } from './converter.js';

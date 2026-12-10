@@ -63,7 +63,9 @@ export {
     stripMarkdown,
 } from './formats/index.js';
 
-export { createClient, resolveBackends, ApiError, retryDelayMs } from './openai/client.js';
+export { createClient, resolveBackends } from '@u2ai/shared/openai-client';
+export { ApiError, isAbortError } from '@u2ai/shared/openai-errors';
+export { retryDelayMs } from '@u2ai/shared/openai-http';
 export {
     buildResponsesBody,
     parseResponse,
@@ -72,14 +74,14 @@ export {
     textPart,
     functionTool,
     parseJsonText,
-} from './openai/responses.js';
+} from '@u2ai/shared/openai-responses';
 export {
     fallbackChain,
     withModelFallback,
     fallbackModels,
     fallbackWorthy,
     modelRefusal,
-} from './openai/fallback.js';
+} from '@u2ai/shared/openai-fallback';
 
 export {
     MODEL_PROFILES,
