@@ -32,9 +32,9 @@
     "access": "public"
   },
   "scripts": {
-    "start": "node bin/ai-solve.js",
-    "test": "node --test --test-timeout=60000 --import ./test/offline-guard.js \"test/*.test.js\"",
-    "check": "node scripts/check-syntax.mjs"
+    "start": "cross-env TEMP=R:\\Temp TMP=R:\\Temp node bin/ai-solve.js",
+    "test": "cross-env TEMP=R:\\Temp TMP=R:\\Temp node --test --test-timeout=60000 --import ./test/offline-guard.js \"test/*.test.js\"",
+    "check": "cross-env TEMP=R:\\Temp TMP=R:\\Temp node scripts/check-syntax.mjs"
   },
   "files": [
     "bin",
@@ -59,6 +59,9 @@
   "license": "MIT",
   "dependencies": {
     "@toon-format/toon": "^4.4.0",
+    "@u2ai/serve": "file:../u2ai-server",
+    "@u2ai/shared": "file:../u2ai-shared",
+    "@u2ai/subagent": "file:../u2ai-subagent",
     "json-6": "^1.1.7",
     "json5": "^2.2.3",
     "jsox": "^1.2.128",
@@ -67,10 +70,7 @@
     "mathml-to-latex": "^1.8.0",
     "temml": "^0.11.11",
     "turndown": "^7.2.5",
-    "yaml": "^2.9.1",
-    "@u2ai/shared": "file:../u2ai-shared",
-    "@u2ai/serve": "file:../u2ai-server",
-    "@u2ai/subagent": "file:../u2ai-subagent"
+    "yaml": "^2.9.1"
   },
   "optionalDependencies": {
     "@imagemagick/magick-wasm": "^0.0.46",
@@ -78,5 +78,8 @@
     "@stdlib/math-base-special-erfc": "^0.2.5",
     "@stdlib/math-base-special-gamma": "^0.3.1",
     "@stdlib/math-base-special-gammaln": "^0.3.1"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0"
   }
 }
