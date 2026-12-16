@@ -269,7 +269,7 @@ export function createRoleAsk({
                     output = `The tool failed: ${failure}`;
                 }
                 calls.push({ name: call.name, arguments: call.arguments, ok: !failure, text: output });
-                const callId = call.callId ?? call.id ?? `call_${turn}_${calls.length}`;
+                const callId = call.apiCallId ?? call.callId ?? call.id ?? `call_${turn}_${calls.length}`;
                 input.push({ type: 'function_call', call_id: callId, name: call.name, arguments: call.raw ?? '{}' });
                 const scrubbed = scrubDataUrls(String(output ?? ''));
                 input.push({ type: 'function_call_output', call_id: callId, output: scrubbed.text });
