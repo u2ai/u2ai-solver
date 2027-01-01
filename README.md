@@ -112,9 +112,10 @@ The home of the solver is `~/.ai-solve` (override with `AI_SOLVE_HOME`):
   tmp/            the state of the runs
 ```
 
-The configuration is read as JSON5 through `lossless-json5` — comments, unquoted keys,
-trailing commas and loose numbers are accepted, and BigInt / LosslessNumber values keep
-their exact spelling — and every section of it is checked. The
+The configuration is read as JSON5/JSON6 through `lossless-json5` and `lossless-json6` —
+comments, unquoted keys, trailing commas, JSON6 numbers and loose values are accepted, and
+BigInt / LosslessNumber values keep their exact spelling — and every section of it is checked.
+The
 environment prefix is `AI_SOLVE_*`; `OPENAI_*` and `AI_MODEL` are read as well.
 
 ```
