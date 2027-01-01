@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { loadConfig, redactConfig, defaults } from '../src/config.js';
+import { loadConfig, redactConfig, defaults, readConfigFile, writeConfigFile } from '../src/config.js';
 
 const HOME = await mkdtemp(path.join(os.tmpdir(), 'ai-solve-config-'));
 
@@ -67,6 +67,38 @@ test('a broken JSON is a user error', async () => {
         () => loadConfig({ configPath: file, env: envOf(), cwd: HOME }),
         /некорректный JSON/,
     );
+});
+
+test('a config file is read as lossless JSON5 and written back without losing numbers', async () => {
+    const tmp = await mkdtemp(path.join(os.tmpdir(), 'ai-solve-json5-'));
+    try {
+        const file = path.join(tmp, 'config.json');
+        await writeFile(file, `{
+            // comments, unquoted keys and trailing commas are JSON5
+            model: 'openai/gpt-6-luna',
+            reasoning: { effort: 'high', },
+        }`, 'utf8');
+        const loaded = await loadConfig({ configPath: file, env: envOf(), cwd: tmp });
+        assert.equal(loaded.model, 'openai/gpt-6-luna');
+        assert.equal(loaded.reasoning.effort, 'high');
+
+        const numbers = path.join(tmp, 'numbers.json');
+        await writeFile(numbers, `{
+            limits: {
+                big: 9007199254740993,
+                precise: 0.1234567890123456789,
+            },
+        }`, 'utf8');
+        const parsed = await readConfigFile(numbers);
+        assert.equal(parsed.limits.big, 9007199254740993n);
+        assert.equal(parsed.limits.precise.toString(), '0.1234567890123456789');
+        await writeConfigFile(numbers, parsed);
+        const back = await readConfigFile(numbers);
+        assert.equal(back.limits.big, 9007199254740993n);
+        assert.equal(back.limits.precise.toString(), '0.1234567890123456789');
+    } finally {
+        await rm(tmp, { recursive: true, force: true });
+    }
 });
 
 test('a value outside the enum is a user error that names the path', async () => {
